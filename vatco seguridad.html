@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VATCO GROUP - Sistema Bloqueado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Arial', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            user-select: none;
+            cursor: none;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 700px;
+            padding: 50px;
+            border: 3px solid #ff0000;
+            border-radius: 15px;
+            background-color: #111111;
+            box-shadow: 0 0 80px rgba(255, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #ff0000;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+        }
+
+        .warning {
+            font-size: 2rem;
+            color: #ff4444;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .alert-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .message {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: #cccccc;
+        }
+
+        .contact {
+            background-color: #222222;
+            padding: 20px;
+            border-left: 5px solid #ff0000;
+            margin-bottom: 30px;
+            text-align: left;
+            font-size: 1.1rem;
+        }
+
+        .password-section {
+            margin: 40px 0;
+        }
+
+        .password-input {
+            width: 250px;
+            padding: 15px;
+            font-size: 1.3rem;
+            background-color: #222222;
+            border: 2px solid #444444;
+            color: #ffffff;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .password-input:focus {
+            outline: none;
+            border-color: #ff0000;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+
+        .unlock-btn {
+            background: linear-gradient(45deg, #ff0000, #cc0000);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .unlock-btn:hover {
+            background: linear-gradient(45deg, #cc0000, #990000);
+            transform: scale(1.05);
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            color: #ff4444;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+
+        .fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            z-index: 9999;
+        }
+
+        /* Cursor personalizado */
+        body {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="red" stroke="white" stroke-width="2"/><text x="16" y="22" text-anchor="middle" fill="white" font-size="12">X</text></svg>') 16 16, auto;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="alert-icon">🚨</div>
+    <div class="logo">VATCO GROUP</div>
+    
+    <div class="warning">ACCESO BLOQUEADO POR SEGURIDAD</div>
+    
+    <div class="message">
+        Se ha detectado actividad inusual en este dispositivo. Por razones de seguridad, el sistema ha bloqueado el acceso completamente.
+        <br><br>
+        <strong>Todo el sistema permanecerá bloqueado hasta que se ingrese la clave de administrador.</strong>
+    </div>
+    
+    <div class="contact">
+        <strong>Coordinación de Seguridad de la Información y Ciberseguridad</strong><br>
+        Contacto: seguridaddelainformacion@vatco.com.co
+    </div>
+
+    <div class="password-section">
+        <input type="password" id="password" class="password-input" placeholder="CLAVE DE ADMINISTRADOR" autofocus>
+        <br>
+        <button class="unlock-btn" onclick="checkPassword()">DESBLOQUEAR SISTEMA</button>
+    </div>
+
+    <div class="timer" id="timer">Tiempo restante: <span id="time">300</span> segundos</div>
+</div>
+
+<script>
+    // ===== BLOQUEO AVANZADO =====
+    
+    // Intentar entrar en pantalla completa
+    function enterFullscreen() {
+        const element = document.documentElement;
+        if (element.requestFullscreen) {
+            element.requestFullscreen().catch(err => {
+                console.log('Error fullscreen:', err);
+            });
+        } else if (element.webkitRequestFullscreen) {
+            element.webkitRequestFullscreen();
+        } else if (element.msRequestFullscreen) {
+            element.msRequestFullscreen();
+        }
+    }
+
+    // Bloquear teclas
+    const blockedKeys = [
+        'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12',
+        'Escape', 'Tab', 'PrintScreen', 'ScrollLock', 'Pause', 'Insert', 'Home',
+        'PageUp', 'Delete', 'End', 'PageDown'
+    ];
+
+    const blockedCombinations = [
+        { ctrl: true, shift: true, key: 'I' },    // DevTools
+        { ctrl: true, shift: true, key: 'J' },    // DevTools
+        { ctrl: true, shift: true, key: 'C' },    // Inspeccionar
+        { ctrl: true, key: 'U' },                 // Ver código fuente
+        { ctrl: true, key: 'S' },                 // Guardar
+        { ctrl: true, key: 'P' },                 // Imprimir
+        { alt: true, key: 'F4' },                 // Cerrar ventana
+        { ctrl: true, key: 'W' },                 // Cerrar pestaña
+        { ctrl: true, key: 'T' },                 // Nueva pestaña
+        { ctrl: true, key: 'N' },                 // Nueva ventana
+        { ctrl: true, shift: true, key: 'N' },    // Nueva ventana incógnito
+    ];
+
+    document.addEventListener('keydown', function(event) {
+        // Bloquear teclas individuales
+        if (blockedKeys.includes(event.key)) {
+            event.preventDefault();
+            event.stopPropagation();
+            showWarning();
+            return false;
+        }
+
+        // Bloquear combinaciones
+        for (const combo of blockedCombinations) {
+            if (
+                event.ctrlKey === (combo.ctrl || false) &&
+                event.shiftKey === (combo.shift || false) &&
+                event.altKey === (combo.alt || false) &&
+                event.key === combo.key
+            ) {
+                event.preventDefault();
+                event.stopPropagation();
+                showWarning();
+                return false;
+            }
+        }
+    });
+
+    function showWarning() {
+        const warning = document.createElement('div');
+        warning.style.cssText = `
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: red;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 10000;
+            animation: fadeOut 2s forwards;
+        `;
+        warning.textContent = '⛔ ACCIÓN BLOQUEADA POR SEGURIDAD';
+        document.body.appendChild(warning);
+        
+        setTimeout(() => {
+            if (warning.parentNode) {
+                warning.parentNode.removeChild(warning);
+            }
+        }, 2000);
+    }
+
+    // Timer de cuenta regresiva (5 minutos)
+    let timeLeft = 300;
+    const timerElement = document.getElementById('time');
+    
+    const timer = setInterval(function() {
+        timeLeft--;
+        timerElement.textContent = timeLeft;
+        
+        if (timeLeft <= 60) {
+            timerElement.style.color = '#ff0000';
+            timerElement.style.fontSize = '1.5rem';
+            timerElement.style.animation = 'blink 0.5s infinite';
+        }
+        
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            document.body.innerHTML = `
+                <div style="
+                    display: flex; 
+                    justify-content: center; 
+                    align-items: center; 
+                    height: 100vh; 
+                    background: black; 
+                    color: red; 
+                    font-size: 3rem; 
+                    font-family: Arial;
+                    text-align: center;
+                    flex-direction: column;
+                ">
+                    <div style="font-size: 5rem; margin-bottom: 20px;">💀</div>
+                    SISTEMA BLOQUEADO PERMANENTEMENTE<br>
+                    <span style="font-size: 1.5rem; margin-top: 20px;">Contacte al administrador del sistema</span>
+                </div>
+            `;
+            enterFullscreen();
+        }
+    }, 1000);
+
+    // Verificar contraseña
+    function checkPassword() {
+        const password = document.getElementById('password').value;
+        const correctPassword = '12345';
+        
+        if (password === correctPassword) {
+            clearInterval(timer);
+            document.body.innerHTML = `
+                <div style="
+                    display: flex; 
+                    justify-content: center; 
+                    align-items: center; 
+                    height: 100vh; 
+                    background: green; 
+                    color: white; 
+                    font-size: 2.5rem; 
+                    font-family: Arial;
+                    text-align: center;
+                    flex-direction: column;
+                ">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">✅</div>
+                    SISTEMA DESBLOQUEADO<br>
+                    <span style="font-size: 1.2rem; margin-top: 20px;">Redirigiendo...</span>
+                </div>
+            `;
+            
+            setTimeout(function() {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+                // Aquí podrías redirigir a otra página
+                // window.location.href = 'https://tu-pagina-normal.com';
+            }, 3000);
+        } else {
+            document.getElementById('password').style.borderColor = 'red';
+            document.getElementById('password').style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                document.getElementById('password').style.animation = '';
+            }, 500);
+            document.getElementById('password').value = '';
+            document.getElementById('password').focus();
+        }
+    }
+
+    // Permitir Enter para enviar
+    document.getElementById('password').addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+            checkPassword();
+        }
+    });
+
+    // Bloquear clic derecho y menú contextual
+    document.addEventListener('contextmenu', function(event) {
+        event.preventDefault();
+        showWarning();
+        return false;
+    });
+
+    // Intentar prevenir cierre
+    window.addEventListener('beforeunload', function(event) {
+        event.preventDefault();
+        event.returnValue = 'El sistema está bloqueado. ¿Está seguro de que quiere salir?';
+    });
+
+    // Iniciar en pantalla completa al cargar
+    window.addEventListener('load', function() {
+        enterFullscreen();
+        document.getElementById('password').focus();
+    });
+
+    // Estilo para animación de shake
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+</body>
+</html>
